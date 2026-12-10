@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/configpanel.tsx","./src/components/flownode.tsx","./src/components/nodelibrary.tsx","./src/store/workflowstore.ts"],"version":"5.9.3"}

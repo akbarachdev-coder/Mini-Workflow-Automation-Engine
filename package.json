@@ -1,0 +1,18 @@
+{
+  "name": "flowforge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Visual Workflow Automation Platform (local-first, TypeScript end-to-end)",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @flowforge/api --filter @flowforge/web dev",
+    "dev:api": "pnpm --filter @flowforge/api dev",
+    "dev:web": "pnpm --filter @flowforge/web dev",
+    "build": "pnpm --filter @flowforge/shared build && pnpm --filter @flowforge/api build && pnpm --filter @flowforge/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  }
+}
