@@ -1,0 +1,88 @@
+{
+  "name": "Demo 1 - HTTP Request & IF Branching",
+  "description": "Fetches a public JSONPlaceholder todo and branches based on HTTP status 200.",
+  "nodes": [
+    {
+      "id": "trigger-1",
+      "type": "manual-trigger",
+      "version": 1,
+      "label": "Manual Trigger",
+      "position": { "x": 80, "y": 180 },
+      "config": {}
+    },
+    {
+      "id": "http-1",
+      "type": "http-request",
+      "version": 1,
+      "label": "Fetch Todo API",
+      "position": { "x": 340, "y": 180 },
+      "config": {
+        "method": "GET",
+        "url": "https://jsonplaceholder.typicode.com/todos/1",
+        "headers": "{}"
+      }
+    },
+    {
+      "id": "if-1",
+      "type": "if-condition",
+      "version": 1,
+      "label": "Check Status 200",
+      "position": { "x": 620, "y": 180 },
+      "config": {
+        "leftValue": "{{prev.status}}",
+        "operator": "equals",
+        "rightValue": "200"
+      }
+    },
+    {
+      "id": "transform-true",
+      "type": "json-transform",
+      "version": 1,
+      "label": "Extract Todo Title",
+      "position": { "x": 920, "y": 100 },
+      "config": {
+        "mapping": "{\n  \"success\": true,\n  \"title\": \"{{nodes.http-1.data.title}}\"\n}"
+      }
+    },
+    {
+      "id": "vars-false",
+      "type": "set-variables",
+      "version": 1,
+      "label": "Handle Error",
+      "position": { "x": 920, "y": 280 },
+      "config": {
+        "variables": "{\n  \"success\": false,\n  \"reason\": \"Unexpected HTTP status\"\n}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "trigger-1",
+      "target": "http-1",
+      "sourceHandle": "main",
+      "targetHandle": "main"
+    },
+    {
+      "id": "e2",
+      "source": "http-1",
+      "target": "if-1",
+      "sourceHandle": "main",
+      "targetHandle": "main"
+    },
+    {
+      "id": "e3",
+      "source": "if-1",
+      "target": "transform-true",
+      "sourceHandle": "true",
+      "targetHandle": "main"
+    },
+    {
+      "id": "e4",
+      "source": "if-1",
+      "target": "vars-false",
+      "sourceHandle": "false",
+      "targetHandle": "main"
+    }
+  ]
+}

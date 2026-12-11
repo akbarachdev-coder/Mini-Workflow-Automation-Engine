@@ -1,0 +1,57 @@
+{
+  "name": "Demo 3 - Webhook to Telegram Alert",
+  "description": "Triggers on POST /webhooks/alert and sends a Telegram alert if severity is high.",
+  "nodes": [
+    {
+      "id": "wh-1",
+      "type": "webhook-trigger",
+      "version": 1,
+      "label": "Alert Webhook",
+      "position": { "x": 80, "y": 180 },
+      "config": {
+        "path": "alert",
+        "method": "POST"
+      }
+    },
+    {
+      "id": "if-1",
+      "type": "if-condition",
+      "version": 1,
+      "label": "High Severity?",
+      "position": { "x": 360, "y": 180 },
+      "config": {
+        "leftValue": "{{prev.body.severity}}",
+        "operator": "equals",
+        "rightValue": "high"
+      }
+    },
+    {
+      "id": "tg-1",
+      "type": "telegram",
+      "version": 1,
+      "label": "Send Telegram Alert",
+      "position": { "x": 660, "y": 120 },
+      "config": {
+        "credentialId": "",
+        "chatId": "123456789",
+        "message": "ALERT [{{prev.body.severity}}]: {{prev.body.message}}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "wh-1",
+      "target": "if-1",
+      "sourceHandle": "main",
+      "targetHandle": "main"
+    },
+    {
+      "id": "e2",
+      "source": "if-1",
+      "target": "tg-1",
+      "sourceHandle": "true",
+      "targetHandle": "main"
+    }
+  ]
+}

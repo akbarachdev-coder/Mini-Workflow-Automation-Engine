@@ -1,22 +1,31 @@
 import { Handle, Position, type NodeProps, type Node } from '@xyflow/react';
-import type { FlowNodeData } from '../store/workflowStore';
+import { useWorkflowStore, type FlowNodeData } from '../store/workflowStore';
 
 const CATEGORY_STYLES: Record<FlowNodeData['category'], string> = {
-  trigger: 'border-amber-500/70 bg-amber-500/10 text-amber-300',
-  core: 'border-sky-500/70 bg-sky-500/10 text-sky-300',
-  logic: 'border-violet-500/70 bg-violet-500/10 text-violet-300',
-  data: 'border-emerald-500/70 bg-emerald-500/10 text-emerald-300',
-  integration: 'border-cyan-500/70 bg-cyan-500/10 text-cyan-300',
-  utility: 'border-slate-500/70 bg-slate-500/10 text-slate-300',
+  trigger: 'border-amber-500/50 bg-amber-500/15 text-amber-600 dark:text-amber-300',
+  core: 'border-sky-500/50 bg-sky-500/15 text-sky-600 dark:text-sky-300',
+  logic: 'border-violet-500/50 bg-violet-500/15 text-violet-600 dark:text-violet-300',
+  data: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+  integration: 'border-cyan-500/50 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300',
+  utility: 'border-slate-500/50 bg-slate-500/15 text-slate-600 dark:text-slate-300',
 };
 
-export function FlowNode({ data, selected }: NodeProps<Node<FlowNodeData>>) {
+const STATUS_RING: Record<string, string> = {
+  running: 'border-amber-400 ring-2 ring-amber-400/30',
+  completed: 'border-emerald-500 ring-2 ring-emerald-500/25',
+  failed: 'border-rose-500 ring-2 ring-rose-500/30',
+  skipped: 'opacity-50 border-border',
+};
+
+export function FlowNode({ id, data, selected }: NodeProps<Node<FlowNodeData>>) {
   const badgeStyle = CATEGORY_STYLES[data.category] ?? CATEGORY_STYLES.utility;
+  const status = useWorkflowStore((s) => s.nodeStatuses[id]);
+  const statusClass = status ? STATUS_RING[status] ?? '' : '';
 
   return (
     <div
-      className={`min-w-48 rounded-xl border bg-slate-900 px-3.5 py-2.5 shadow-lg transition ${
-        selected ? 'border-indigo-400 ring-2 ring-indigo-500/30' : 'border-slate-700'
+      className={`min-w-48 rounded-xl border bg-card px-3.5 py-2.5 text-card-foreground shadow-md transition ${
+        statusClass || (selected ? 'border-primary ring-2 ring-primary/30' : 'border-border')
       }`}
     >
       {data.inputs.map((input, idx) => (
@@ -26,17 +35,34 @@ export function FlowNode({ data, selected }: NodeProps<Node<FlowNodeData>>) {
           type="target"
           position={Position.Left}
           style={{ top: `${((idx + 1) / (data.inputs.length + 1)) * 100}%` }}
-          className="!h-3 !w-3 !border-2 !border-slate-900 !bg-slate-400"
+          className="!h-3 !w-3 !border-2 !border-card !bg-muted-foreground"
         />
       ))}
 
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-slate-100">{data.label}</span>
+        <span className="text-sm font-medium">{data.label}</span>
         <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${badgeStyle}`}>
           {data.category}
         </span>
       </div>
-      <div className="mt-1 text-xs text-slate-400">{data.nodeType}</div>
+      <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+        <span>{data.nodeType}</span>
+        {status && (
+          <span
+            className={`text-[10px] font-semibold uppercase ${
+              status === 'completed'
+                ? 'text-emerald-500 dark:text-emerald-400'
+                : status === 'failed'
+                  ? 'text-rose-500 dark:text-rose-400'
+                  : status === 'running'
+                    ? 'text-amber-500 dark:text-amber-300'
+                    : 'text-muted-foreground'
+            }`}
+          >
+            {status}
+          </span>
+        )}
+      </div>
 
       {data.outputs.map((output, idx) => {
         const topPct = ((idx + 1) / (data.outputs.length + 1)) * 100;
@@ -48,12 +74,12 @@ export function FlowNode({ data, selected }: NodeProps<Node<FlowNodeData>>) {
             position={Position.Right}
             style={{ top: `${topPct}%` }}
             title={output.label}
-            className={`!h-3 !w-3 !border-2 !border-slate-900 ${
+            className={`!h-3 !w-3 !border-2 !border-card ${
               output.id === 'true'
-                ? '!bg-emerald-400'
+                ? '!bg-emerald-500'
                 : output.id === 'false'
-                  ? '!bg-rose-400'
-                  : '!bg-indigo-400'
+                  ? '!bg-rose-500'
+                  : '!bg-primary'
             }`}
           />
         );

@@ -1,0 +1,69 @@
+{
+  "name": "Demo 2 - Variables, Delay & Transform",
+  "description": "Demonstrates Schedule Trigger, Set Variables, Delay, and JSON Transform.",
+  "nodes": [
+    {
+      "id": "sched-1",
+      "type": "schedule-trigger",
+      "version": 1,
+      "label": "Every 5 Minutes",
+      "position": { "x": 80, "y": 180 },
+      "config": {
+        "cron": "*/5 * * * *"
+      }
+    },
+    {
+      "id": "vars-1",
+      "type": "set-variables",
+      "version": 1,
+      "label": "Set App Context",
+      "position": { "x": 350, "y": 180 },
+      "config": {
+        "variables": "{\n  \"service\": \"FlowForge\",\n  \"env\": \"local\"\n}"
+      }
+    },
+    {
+      "id": "delay-1",
+      "type": "delay",
+      "version": 1,
+      "label": "Wait 500ms",
+      "position": { "x": 620, "y": 180 },
+      "config": {
+        "durationMs": 500
+      }
+    },
+    {
+      "id": "json-1",
+      "type": "json-transform",
+      "version": 1,
+      "label": "Build Summary",
+      "position": { "x": 890, "y": 180 },
+      "config": {
+        "mapping": "{\n  \"status\": \"ok\",\n  \"message\": \"Heartbeat from {{vars.service}} ({{vars.env}})\"\n}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "sched-1",
+      "target": "vars-1",
+      "sourceHandle": "main",
+      "targetHandle": "main"
+    },
+    {
+      "id": "e2",
+      "source": "vars-1",
+      "target": "delay-1",
+      "sourceHandle": "main",
+      "targetHandle": "main"
+    },
+    {
+      "id": "e3",
+      "source": "delay-1",
+      "target": "json-1",
+      "sourceHandle": "main",
+      "targetHandle": "main"
+    }
+  ]
+}
